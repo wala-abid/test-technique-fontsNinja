@@ -35,7 +35,7 @@ Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur.
 
 En développant cette application, j'ai voulu créer quelque chose de propre, performant et agréable à utiliser. Voici pourquoi j'ai fait certains choix :
 
-### Next.js 16 avec App Router
+### Next.js 15 avec App Router
 
 J'ai choisi Next.js pour plusieurs raisons pratiques. D'abord, le Server-Side Rendering me permet d'avoir un premier chargement ultra-rapide - l'utilisateur voit immédiatement le contenu. Ensuite, l'App Router sépare ce qui doit être côté serveur (Server Components) et ce qui nécessite de l'interactivité (Client Components). Résultat : moins de JavaScript envoyé au navigateur, donc une app plus légère et plus rapide.
 

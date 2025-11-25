@@ -3,7 +3,7 @@
 import { PaginationButtonProps, PaginationProps } from "@/types/components";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ReactNode } from "react";
+import { useMemo } from "react";
 
 function PaginationButton({
   href,
@@ -47,67 +47,70 @@ export default function Pagination({
     return `/?${params.toString()}`;
   };
 
-  const renderPageNumbers = () => {
-    const pages: ReactNode[] = [];
+  const pageItems = useMemo(() => {
     const MAX_VISIBLE_PAGES =
       typeof window !== "undefined" && window.innerWidth < 640 ? 3 : 5;
 
-    let startPage = Math.max(
-      1,
-      currentPage - Math.floor(MAX_VISIBLE_PAGES / 2)
-    );
-    const endPage = Math.min(totalPages, startPage + MAX_VISIBLE_PAGES - 1);
+    const calculateRange = () => {
+      const halfVisible = Math.floor(MAX_VISIBLE_PAGES / 2);
+      let start = Math.max(1, currentPage - halfVisible);
+      const end = Math.min(totalPages, start + MAX_VISIBLE_PAGES - 1);
 
-    if (endPage - startPage < MAX_VISIBLE_PAGES - 1) {
-      startPage = Math.max(1, endPage - MAX_VISIBLE_PAGES + 1);
+      if (end - start < MAX_VISIBLE_PAGES - 1) {
+        start = Math.max(1, end - MAX_VISIBLE_PAGES + 1);
+      }
+
+      return { start, end };
+    };
+
+    const { start, end } = calculateRange();
+    const items: Array<number | "ellipsis"> = [];
+
+    if (start > 1) {
+      items.push(1);
+      if (start > 2) items.push("ellipsis");
     }
 
-    if (startPage > 1) {
-      pages.push(
-        <PaginationButton key={1} href={getPageUrl(1)}>
-          1
-        </PaginationButton>
-      );
-      if (startPage > 2) {
-        pages.push(
-          <span key="ellipsis-start" className="px-2 text-foreground">
+    for (let page = start; page <= end; page++) {
+      items.push(page);
+    }
+
+    if (end < totalPages) {
+      if (end < totalPages - 1) items.push("ellipsis");
+      items.push(totalPages);
+    }
+
+    return items;
+  }, [currentPage, totalPages]);
+
+  const renderPageNumbers = () => {
+    return pageItems.map((item, index) => {
+      if (item === "ellipsis") {
+        return (
+          <span
+            key={`ellipsis-${index}`}
+            className="px-2 text-foreground"
+            aria-hidden="true"
+          >
             ...
           </span>
         );
       }
-    }
 
-    for (let page = startPage; page <= endPage; page++) {
-      pages.push(
+      const page = item;
+      const isActive = page === currentPage;
+
+      return (
         <PaginationButton
           key={page}
           href={getPageUrl(page)}
-          isActive={page === currentPage}
-          ariaLabel={
-            page === currentPage ? `Page ${page} (actuelle)` : `Page ${page}`
-          }
+          isActive={isActive}
+          ariaLabel={isActive ? `Page ${page} (actuelle)` : `Page ${page}`}
         >
           {page}
         </PaginationButton>
       );
-    }
-
-    if (endPage < totalPages) {
-      if (endPage < totalPages - 1) {
-        pages.push(
-          <span key="ellipsis-end" className="px-2 text-foreground">
-            ...
-          </span>
-        );
-      }
-      pages.push(
-        <PaginationButton key={totalPages} href={getPageUrl(totalPages)}>
-          {totalPages}
-        </PaginationButton>
-      );
-    }
-
-    return pages;
+    });
   };
 
   const isFirstPage = currentPage === 1;
